@@ -1,0 +1,16 @@
+# Build outputs
+/dist/
+/build/
+*.o
+*.res
+*.log
+
+# Editor / IDE
+.vs/
+.vscode/
+.idea/
+*.user
+
+# Local runtime data
+/.forepaw-data/
+*.tmp
