@@ -357,7 +357,9 @@ std::string Behavior::CompanionBubble() const {
 
 BehaviorFrame Behavior::Tick(const BehaviorInput& in) {
   BehaviorFrame fr;
-  events_.clear();
+  // NOTE: events_ is NOT cleared here. Events pushed between ticks (API calls,
+  // tray clicks, hotkeys, mouse hook, companion state) must survive until the
+  // next Tick returns them; the end of Tick takes and clears the queue.
   const float dt = std::clamp(in.dt, 0.0f, 0.05f);
   const float k = std::max(0.2f, in.k);
   clock_ += dt;

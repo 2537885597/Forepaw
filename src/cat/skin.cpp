@@ -375,7 +375,7 @@ bool SkinRegistry::Reload(const std::string& skinsDir) {
     if (name == "_template") continue;
     Skin s;
     std::string err;
-    if (LoadCustomSkin(JoinPath(skinsDir, name), s, err)) {
+    if (LoadCustomSkin(JoinPath(skinsDir, name), s, err) && s.id == name) {  // id must equal the folder name
       bool dup = false;
       for (const auto& e : next) {
         if (e.id == s.id) {

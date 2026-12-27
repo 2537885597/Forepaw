@@ -13,7 +13,22 @@ using namespace fp;
 
 namespace {
 
+bool g_noDialog = false;  // --no-dialog: never fall back to a MessageBox (used by installers/scripts)
+
 void PrintToConsole(const std::wstring& text) {
+  // 1) stdout redirected to a pipe or a file (e.g. `$v = & Forepaw.exe --version`
+  //    in PowerShell / scripts / CI): write UTF-8 bytes so callers can capture it.
+  HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
+  if (out && out != INVALID_HANDLE_VALUE) {
+    DWORD type = GetFileType(out);
+    if (type == FILE_TYPE_PIPE || type == FILE_TYPE_DISK) {
+      const std::string utf8 = Narrow(text);
+      DWORD written = 0;
+      WriteFile(out, utf8.data(), static_cast<DWORD>(utf8.size()), &written, nullptr);
+      return;
+    }
+  }
+  // 2) Interactive console (cmd / Windows Terminal): attach to the parent console.
   if (AttachConsole(ATTACH_PARENT_PROCESS)) {
     HANDLE h = GetStdHandle(STD_OUTPUT_HANDLE);
     if (h && h != INVALID_HANDLE_VALUE) {
@@ -21,9 +36,11 @@ void PrintToConsole(const std::wstring& text) {
       WriteConsoleW(h, text.c_str(), static_cast<DWORD>(text.size()), &written, nullptr);
     }
     FreeConsole();
-  } else {
-    MessageBoxW(nullptr, text.c_str(), L"Forepaw", MB_OK | MB_ICONINFORMATION);
+    return;
   }
+  // 3) No console and no redirection (e.g. Win+R / double-click): show a dialog,
+  //    unless the caller asked for non-interactive output (--no-dialog).
+  if (!g_noDialog) MessageBoxW(nullptr, text.c_str(), L"Forepaw", MB_OK | MB_ICONINFORMATION);
 }
 
 const wchar_t* kHelpText =
@@ -50,7 +67,7 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR, int) {
   int argc = 0;
   LPWSTR* argv = CommandLineToArgvW(GetCommandLineW(), &argc);
   AppOptions opts;
-  bool doRestore = false, doQuit = false, doMcp = false, doHelp = false, doVersion = false;
+  bool doRestore = false, doQuit = false, doMcp = false, doHelp = false, doVersion = false, noDialog = false;
   for (int i = 1; i < argc; ++i) {
     std::wstring a = argv[i];
     std::wstring al = a;
@@ -73,6 +90,8 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR, int) {
       doHelp = true;
     } else if (al == L"--version") {
       doVersion = true;
+    } else if (al == L"--no-dialog") {
+      noDialog = true;
     } else if (al == L"--data-dir" && i + 1 < argc) {
       opts.dataDir = Narrow(argv[++i]);
     } else if (al.rfind(L"--data-dir=", 0) == 0) {
@@ -80,6 +99,7 @@ int WINAPI wWinMain(HINSTANCE hInst, HINSTANCE, PWSTR, int) {
     }
   }
   if (argv) LocalFree(argv);
+  g_noDialog = noDialog;
 
   if (doHelp) {
     PrintToConsole(kHelpText);

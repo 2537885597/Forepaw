@@ -846,6 +846,8 @@ Json App::BuildStatus() {
   const int port = server_.port();
   j.Set("port", port);
   j.Set("paused", pausedFlag_);
+  j.Set("x", static_cast<double>(behavior_.x()));
+  j.Set("y", static_cast<double>(behavior_.y()));
   j.Set("anim", behavior_.VisualName());
   j.Set("companion", CompanionStateName(behavior_.companion()));
   j.Set("bubble", behavior_.bubbleTextNow());

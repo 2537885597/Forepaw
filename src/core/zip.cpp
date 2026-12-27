@@ -98,7 +98,10 @@ bool ZipExtract(const std::string& zipBytes, const std::string& destDir, std::st
     pos += 46 + nameLen + extraLen + commentLen;
 
     std::string name;
-    if (!SafeEntryName(rawName, name)) continue;  // skip unsafe / directory entries
+    if (!SafeEntryName(rawName, name)) {
+      err = "zip: unsafe entry name: " + rawName;  // absolute path, drive letter or ".."
+      return false;
+    }
     bool isDir = !rawName.empty() && (rawName.back() == '/' || rawName.back() == '\\');
     if (isDir) {
       EnsureDir(JoinPath(destDir, name));
