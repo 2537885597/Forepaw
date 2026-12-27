@@ -1,0 +1,19 @@
+{
+  "id": "mint",
+  "name": "薄荷 · 薄荷曼基康",
+  "desc": "示例自定义皮肤：把前前的黑毛换成薄荷绿，配一朵小雏菊和蓝眼睛",
+  "base": "qianqian",
+  "colors": {
+    "fur": "#7FBFA4",
+    "furDark": "#4F9478",
+    "furLight": "#E6F5EC",
+    "accent": "#F7F3E8",
+    "earInner": "#F4B8C4",
+    "eyeOuter": "#2C4A63",
+    "eyeInner": "#7FD6E8",
+    "collar": "#F0A35E",
+    "bell": "#FFD86B"
+  },
+  "pattern": "bicolor",
+  "accessory": "flower"
+}
